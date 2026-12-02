@@ -1,0 +1,74 @@
+name: Build Android app
+
+# Builds DailyFeed.apk and attaches it to the "app" release, so it is always at:
+#   https://github.com/<you>/<repo>/releases/latest/download/DailyFeed.apk
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      # The same signing key must be used every time, or her phone refuses updates.
+      # First run: no key saved yet, so one is made and offered as a download (see README).
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          else
+            PW=$(openssl rand -hex 16)
+            echo "::add-mask::$PW"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" -alias dailyfeed -keyalg RSA -keysize 2048 \
+              -validity 36500 -storepass "$PW" -keypass "$PW" -dname "CN=Daily Feed"
+            mkdir -p "$RUNNER_TEMP/newkey"
+            base64 -w0 "$RUNNER_TEMP/release.jks" > "$RUNNER_TEMP/newkey/ANDROID_KEYSTORE_B64.txt"
+            echo -n "$PW" > "$RUNNER_TEMP/newkey/ANDROID_KEYSTORE_PASSWORD.txt"
+            echo "KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
+            echo "NEW_KEY=1" >> "$GITHUB_ENV"
+          fi
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=dailyfeed" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          gradle -p android assembleRelease --no-daemon \
+            -PfeedUrl="https://$OWNER.github.io/${{ github.event.repository.name }}/" \
+            -PversionCode=${{ github.run_number }}
+          cp android/app/build/outputs/apk/release/app-release.apk DailyFeed.apk
+
+      - name: Save new signing key (first run only)
+        if: env.NEW_KEY == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAVE-AS-SECRETS-then-delete
+          path: ${{ runner.temp }}/newkey/
+          retention-days: 3
+
+      - name: Publish to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view app >/dev/null 2>&1 || \
+            gh release create app --title "Daily Feed app" --notes "Install DailyFeed.apk on the phone."
+          gh release upload app DailyFeed.apk --clobber
+          gh release edit app --latest

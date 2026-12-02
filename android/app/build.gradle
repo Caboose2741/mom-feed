@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Set by the GitHub workflow; override locally with -PfeedUrl=https://...
+def feedUrl = project.findProperty('feedUrl') ?: 'https://example.github.io/mom-feed/'
+def buildNumber = (project.findProperty('versionCode') ?: '1').toInteger()
+
+android {
+    namespace 'com.family.dailyfeed'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.family.dailyfeed'
+        minSdk 24
+        targetSdk 34
+        versionCode buildNumber
+        versionName "1.${buildNumber}"
+        buildConfigField 'String', 'FEED_URL', "\"${feedUrl}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv('KEYSTORE_PATH')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('KEYSTORE_PATH') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+}

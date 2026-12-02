@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="1800">
+<title>{{TITLE}}</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f3a5f">
+<style>
+:root {
+  --bg: #f6f3ee; --card: #ffffff; --ink: #1b1b1b; --muted: #5a5a5a; --line: #e2ddd4;
+  --brand: #1f3a5f; --brand-ink: #ffffff;
+  --rec: #b7791f; --rec-bg: #fff6e0; --rec-ink: #6b4300;
+  --new: #c0392b; --fs: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14171c; --card: #1e232b; --ink: #f1f1f1; --muted: #b3b3b3; --line: #2f3540;
+          --brand: #2b4d7a; --rec: #e0a93b; --rec-bg: #2e2716; --rec-ink: #f5d38a; --new: #ff6b5b; }
+}
+* { box-sizing: border-box; }
+html { font-size: var(--fs); }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.45; }
+header { background: var(--brand); color: var(--brand-ink); padding: 18px 16px 0; position: sticky; top: 0; z-index: 5;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.top { max-width: 900px; margin: 0 auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+h1 { font-size: 1.5rem; margin: 0; flex: 1; }
+.updated { font-size: .75rem; opacity: .85; width: 100%; }
+.size button { font-size: 1rem; padding: 6px 14px; border-radius: 10px; border: 2px solid #fff; background: transparent;
+  color: #fff; cursor: pointer; font-weight: 700; }
+nav { max-width: 900px; margin: 12px auto 0; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; }
+nav button { flex: none; font-size: .9rem; padding: 10px 16px; border-radius: 999px; border: 0; cursor: pointer;
+  background: rgba(255,255,255,.15); color: #fff; font-weight: 600; }
+nav button.on { background: #fff; color: var(--brand); }
+nav button.rec.on { background: var(--rec); color: #fff; }
+main { max-width: 900px; margin: 0 auto; padding: 16px; }
+.legend { background: var(--rec-bg); color: var(--rec-ink); border: 2px solid var(--rec); border-radius: 12px;
+  padding: 10px 14px; font-size: .85rem; margin-bottom: 18px; }
+h2 { font-size: 1.3rem; margin: 26px 0 12px; border-bottom: 3px solid var(--line); padding-bottom: 6px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px;
+  display: flex; gap: 14px; }
+.card.rec { border: 3px solid var(--rec); background: linear-gradient(var(--rec-bg), var(--card) 60%); }
+.card a.title { color: var(--ink); font-size: 1.05rem; font-weight: 700; text-decoration: none; display: block; }
+.card a.title:hover { text-decoration: underline; }
+.thumb { flex: none; width: 140px; height: 96px; object-fit: cover; border-radius: 10px; background: var(--line); }
+.body { flex: 1; min-width: 0; }
+.meta { font-size: .8rem; color: var(--muted); margin-top: 6px; }
+.summary { font-size: .9rem; margin: 6px 0 0; color: var(--ink); opacity: .9; }
+.badge { display: inline-block; background: var(--rec); color: #fff; font-weight: 800; font-size: .75rem;
+  padding: 3px 10px; border-radius: 999px; margin-bottom: 6px; letter-spacing: .02em; }
+.newtag { display: inline-block; background: var(--new); color: #fff; font-weight: 800; font-size: .7rem;
+  padding: 2px 8px; border-radius: 6px; margin-right: 6px; vertical-align: middle; }
+.video { flex-direction: column; }
+.player { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; background: #000;
+  cursor: pointer; border: 0; padding: 0; }
+.player img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.player .play { position: absolute; inset: 0; margin: auto; width: 90px; height: 64px; background: rgba(200,0,0,.9);
+  border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+.player .play::after { content: ""; border-left: 26px solid #fff; border-top: 16px solid transparent;
+  border-bottom: 16px solid transparent; margin-left: 6px; }
+.player iframe { width: 100%; height: 100%; border: 0; }
+.shorts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.shorts-grid .card { margin: 0; padding: 10px; gap: 8px; }
+.card.short .player { aspect-ratio: 9/16; }
+.card.short .player .play { width: 64px; height: 46px; }
+.card.short a.title { font-size: .85rem; }
+.card.short .badge { font-size: .65rem; }
+@media (min-width: 700px) { .shorts-grid { grid-template-columns: repeat(3, 1fr); } }
+.more { display: block; width: 100%; font-size: 1rem; padding: 14px; border-radius: 12px; border: 2px solid var(--brand);
+  background: transparent; color: var(--ink); font-weight: 700; cursor: pointer; }
+.empty { color: var(--muted); font-style: italic; }
+@media (min-width: 700px) { .videos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .videos-grid .card { margin: 0; } }
+@media (max-width: 520px) { .thumb { width: 96px; height: 72px; } h1 { font-size: 1.25rem; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 id="title"></h1>
+    <div class="size"><button id="smaller" aria-label="Smaller text">A−</button> <button id="bigger" aria-label="Bigger text">A+</button></div>
+    <div class="updated" id="updated"></div>
+  </div>
+  <nav id="tabs"></nav>
+</header>
+<main id="main"></main>
+<script id="data" type="application/json">{{DATA}}</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+let view = 'home';
+try { const s = localStorage.getItem('fs'); if (s) document.documentElement.style.setProperty('--fs', s + 'px'); } catch (e) {}
+let fs = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--fs')) || 20;
+function setFs(v) { fs = Math.max(16, Math.min(32, v)); document.documentElement.style.setProperty('--fs', fs + 'px');
+  try { localStorage.setItem('fs', fs); } catch (e) {} }
+document.getElementById('smaller').onclick = () => setFs(fs - 2);
+document.getElementById('bigger').onclick = () => setFs(fs + 2);
+
+function ago(iso) {
+  if (!iso) return '';
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) { const m = Math.round(s / 60); return m + (m === 1 ? ' minute ago' : ' minutes ago'); }
+  if (s < 86400) { const h = Math.round(s / 3600); return h + (h === 1 ? ' hour ago' : ' hours ago'); }
+  const d = Math.round(s / 86400); return d === 1 ? 'yesterday' : d + ' days ago';
+}
+
+function card(it) {
+  const isVid = !!it.video_id;
+  const c = $('article', 'card' + (it.recommended ? ' rec' : '') + (isVid ? ' video' : '') + (it.short ? ' short' : ''));
+  if (isVid) {
+    const p = $('button', 'player'); p.setAttribute('aria-label', 'Play video: ' + it.title);
+    const img = $('img'); img.src = it.image; img.alt = ''; img.loading = 'lazy';
+    if (it.fallback_image) img.onerror = () => { img.onerror = null; img.src = it.fallback_image; };
+    p.append(img, $('span', 'play'));
+    p.onclick = () => { const f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + it.video_id + '?autoplay=1&rel=0';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      p.replaceChildren(f); p.onclick = null; };
+    c.append(p);
+  } else if (it.image) {
+    const img = $('img', 'thumb'); img.src = it.image; img.alt = ''; img.loading = 'lazy';
+    img.onerror = () => img.remove(); c.append(img);
+  }
+  const b = $('div', 'body');
+  if (it.recommended) b.append($('span', 'badge', D.badge));
+  const a = $('a', 'title'); a.href = it.link; a.target = '_blank'; a.rel = 'noopener';
+  if (it.section === 'breaking' && it.date && Date.now() - new Date(it.date) < 2 * 3600e3) a.append($('span', 'newtag', 'NEW'));
+  a.append(document.createTextNode(it.title)); b.append(a);
+  if (it.summary) b.append($('p', 'summary', it.summary));
+  const meta = [it.publisher || it.source, it.publisher ? 'via ' + it.source : '', ago(it.date), it.extra].filter(Boolean);
+  b.append($('div', 'meta', meta.join(' · ')));
+  c.append(b);
+  return c;
+}
+
+function list(items, sid) {
+  const wrap = $('div', sid === 'videos' ? 'videos-grid' : sid === 'shorts' ? 'shorts-grid' : '');
+  items.forEach(it => wrap.append(card(it)));
+  return wrap;
+}
+
+function render() {
+  const m = document.getElementById('main'); m.replaceChildren();
+  const recOnly = view === 'rec';
+  if (view === 'home' || recOnly) {
+    const lg = $('div', 'legend'); lg.append($('span', 'badge', D.badge),
+      document.createTextNode(recOnly ? '  Only the sources picked for you.' : '  Gold-outlined stories come from sources picked for you.'));
+    m.append(lg);
+  }
+  D.sections.forEach(s => {
+    if (view !== 'home' && !recOnly && view !== s.id) return;
+    let items = D.items[s.id] || [];
+    if (recOnly) items = items.filter(i => i.recommended);
+    if (recOnly && !items.length) return;
+    m.append($('h2', '', s.label));
+    if (!items.length) { m.append($('p', 'empty', 'Nothing new here right now.')); return; }
+    const limit = view === 'home' ? (s.id === 'videos' ? 4 : 6) : (recOnly && s.id === 'shorts' ? 12 : items.length);
+    m.append(list(items.slice(0, limit), s.id));
+    if (items.length > limit) {
+      const more = $('button', 'more', 'See all ' + s.label + ' (' + items.length + ')');
+      more.onclick = () => go(s.id); m.append(more);
+    }
+  });
+}
+
+function go(v) { view = v; drawTabs(); render(); window.scrollTo(0, 0); }
+function drawTabs() {
+  const n = document.getElementById('tabs'); n.replaceChildren();
+  [['home', 'Home'], ['rec', '★ Recommended'], ...D.sections.map(s => [s.id, s.label])].forEach(([id, label]) => {
+    const b = $('button', (id === 'rec' ? 'rec ' : '') + (view === id ? 'on' : ''), label); b.onclick = () => go(id); n.append(b);
+  });
+}
+document.getElementById('title').textContent = D.title;
+document.title = D.title;
+function stamp() { document.getElementById('updated').textContent = 'Updated ' + ago(D.built) + ' · refreshes on its own'; }
+stamp(); setInterval(stamp, 60000);
+drawTabs(); render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// When she reopens the app after a while, pull the newest copy.
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (hiddenAt && Date.now() - hiddenAt > 10 * 60e3) location.reload();
+});
+</script>
+</body>
+</html>
