@@ -150,7 +150,7 @@ function render() {
   const recOnly = view === 'rec';
   if (view === 'home' || recOnly) {
     const lg = $('div', 'legend'); lg.append($('span', 'badge', D.badge),
-      document.createTextNode(recOnly ? '  Only the sources picked for you.' : '  Gold-outlined stories come from sources picked for you.'));
+      document.createTextNode(recOnly ? '  Only the channels picked for you.' : '  Gold-outlined videos come from channels picked for you.'));
     m.append(lg);
   }
   D.sections.forEach(s => {

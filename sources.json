@@ -5,48 +5,89 @@
   "max_items_per_source": 8,
   "max_items_per_section": 40,
   "max_shorts_per_channel": 6,
-
-  "recommended_publishers": [
-    "Associated Press",
-    "PBS NewsHour",
-    "NPR"
-  ],
-
+  "recommended_publishers": [],
   "youtube": [
-    { "name": "PBS NewsHour", "channel": "@PBSNewsHour" },
-    { "name": "Bob Ross", "channel": "@bobross_thejoyofpainting" }
+    {
+      "name": "PBS NewsHour",
+      "channel": "@PBSNewsHour"
+    },
+    {
+      "name": "Bob Ross",
+      "channel": "@bobross_thejoyofpainting"
+    }
   ],
-
   "sections": [
     {
       "id": "local",
-      "label": "Local News",
+      "label": "Local",
       "feeds": [
-        { "name": "WDIV Local 4", "url": "https://www.clickondetroit.com/arc/outboundfeeds/rss/category/news/local/?outputType=xml", "recommended": true },
-        { "name": "WXYZ Channel 7", "url": "https://www.wxyz.com/news/local-news.rss" },
-        { "name": "Shelby Twp & Macomb County", "url": "https://news.google.com/rss/search?q=%22Shelby%20Township%22%20OR%20%22Macomb%20County%22%20when:3d&hl=en-US&gl=US&ceid=US:en", "google_news": true }
+        {
+          "name": "WDIV Local 4",
+          "url": "https://www.clickondetroit.com/arc/outboundfeeds/rss/category/news/local/?outputType=xml"
+        },
+        {
+          "name": "WXYZ Channel 7",
+          "url": "https://www.wxyz.com/news/local-news.rss"
+        },
+        {
+          "name": "Shelby Twp & Macomb County",
+          "url": "https://news.google.com/rss/search?q=%22Shelby%20Township%22%20OR%20%22Macomb%20County%22%20when:3d&hl=en-US&gl=US&ceid=US:en",
+          "google_news": true
+        }
       ]
     },
     {
       "id": "breaking",
-      "label": "Breaking News",
+      "label": "Breaking",
       "feeds": [
-        { "name": "Associated Press", "url": "https://news.google.com/rss/search?q=site:apnews.com%20when:1d&hl=en-US&gl=US&ceid=US:en", "google_news": true, "recommended": true },
-        { "name": "CBS News", "url": "https://www.cbsnews.com/latest/rss/main" },
-        { "name": "ABC News", "url": "https://abcnews.go.com/abcnews/topstories" },
-        { "name": "r/news", "reddit": "news" },
-        { "name": "r/Michigan", "reddit": "Michigan" }
+        {
+          "name": "Associated Press",
+          "url": "https://news.google.com/rss/search?q=site:apnews.com%20when:1d&hl=en-US&gl=US&ceid=US:en",
+          "google_news": true
+        },
+        {
+          "name": "CBS News",
+          "url": "https://www.cbsnews.com/latest/rss/main"
+        },
+        {
+          "name": "ABC News",
+          "url": "https://abcnews.go.com/abcnews/topstories"
+        },
+        {
+          "name": "r/news",
+          "reddit": "news"
+        },
+        {
+          "name": "r/Michigan",
+          "reddit": "Michigan"
+        }
       ]
     },
     {
       "id": "world",
-      "label": "World News",
+      "label": "Global",
       "feeds": [
-        { "name": "Top Stories", "url": "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en", "google_news": true },
-        { "name": "BBC World", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "recommended": true },
-        { "name": "NPR", "url": "https://feeds.npr.org/1001/rss.xml" },
-        { "name": "The Guardian World", "url": "https://www.theguardian.com/world/rss" },
-        { "name": "r/worldnews", "reddit": "worldnews" }
+        {
+          "name": "Top Stories",
+          "url": "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en",
+          "google_news": true
+        },
+        {
+          "name": "BBC World",
+          "url": "https://feeds.bbci.co.uk/news/world/rss.xml"
+        },
+        {
+          "name": "NPR",
+          "url": "https://feeds.npr.org/1001/rss.xml"
+        },
+        {
+          "name": "The Guardian World",
+          "url": "https://www.theguardian.com/world/rss"
+        },
+        {
+          "name": "r/worldnews",
+          "reddit": "worldnews"
+        }
       ]
     }
   ]
