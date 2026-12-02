@@ -48,11 +48,7 @@ It rebuilds every 30 minutes on its own. (GitHub may delay scheduled runs a litt
 
 The `android/` folder is a small app that shows the feed full screen. News stories open in Chrome, YouTube links open in the YouTube app, and she can pull down to refresh. GitHub builds it for you; no Android tools needed on your PC.
 
-**One-time setup (after the feed site above works):**
-1. Push the repo. The **Build Android app** workflow runs on its own (or run it from the **Actions** tab).
-2. The first run creates a signing key. Open that run in the **Actions** tab and download **SAVE-AS-SECRETS-then-delete**. Inside are two text files.
-3. **Settings → Secrets and variables → Actions → New repository secret**: create `ANDROID_KEYSTORE_B64` with the contents of the first file, and `ANDROID_KEYSTORE_PASSWORD` with the second. Then delete the downloaded files and the run's artifact.
-   This keeps the signing key the same, so later versions install as updates. Skip it and any future app update would need an uninstall first.
+**Signing key:** already set up. The key is stored as the repository secrets `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD`, with a backup in `Documents\mom-feed-signing-key` on the PC that set this up. Keep that backup: every version of the app must be signed with the same key, or her phone won't accept it as an update. The workflow rebuilds the APK whenever `android/` changes, or on demand from the **Actions** tab.
 
 **On her phone:**
 1. In Chrome, open `https://github.com/<you>/mom-feed/releases/latest/download/DailyFeed.apk`.
