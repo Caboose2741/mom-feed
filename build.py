@@ -11,6 +11,8 @@ import json
 import os
 import re
 import sys
+import threading
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -223,6 +225,16 @@ def youtube_shorts(ch):
     return items
 
 
+def video_date(video_id):
+    """Exact upload time from the video's own page (the channel pages only say '1 day ago')."""
+    try:
+        page = fetch(f"https://www.youtube.com/shorts/{video_id}")
+        m = re.search(r'"(?:publishDate|uploadDate)":"([^"]+)"', page)
+        return parse_date(m.group(1)) if m else None
+    except Exception:
+        return None
+
+
 def ago_to_date(ago, now):
     """Turns YouTube's '3 days ago' into an approximate timestamp for sorting."""
     m = re.search(r"(\d+)\s+(second|minute|hour|day|week|month|year)", ago or "")
@@ -236,11 +248,44 @@ def ago_to_date(ago, now):
 # ---------- Reddit ----------
 
 _reddit_token = None
+_archive_lock = threading.Lock()
 
 
-def reddit_posts(sub):
+def reddit_archive(sub, min_score):
+    """Reddit blocks anonymous requests, so read the public Arctic Shift archive instead.
+    Its scores fill in after about a day, so this shows each subreddit's best posts of the last two days."""
+    url = "https://arctic-shift.photon-reddit.com/api/posts/search?" + urllib.parse.urlencode({
+        "subreddit": sub, "after": "2d", "limit": 100, "sort": "desc",
+        "fields": "id,title,score,created_utc,over_18"})
+    with _archive_lock:  # the archive rate-limits, so one request at a time
+        for attempt in range(3):
+            try:
+                data = json.loads(fetch(url, timeout=40))
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
+                time.sleep(3 * (attempt + 1))
+        time.sleep(1)
+    posts = [p for p in data.get("data") or [] if not p.get("over_18") and (p.get("score") or 0) >= min_score]
+    posts.sort(key=lambda p: p.get("score") or 0, reverse=True)
+    out = []
+    for p in posts[:15]:
+        thumb = ""
+        out.append({
+            "title": html.unescape(p["title"]), "link": f"https://www.reddit.com/r/{sub}/comments/{p['id']}/",
+            "date": datetime.fromtimestamp(float(p["created_utc"]), timezone.utc),
+            "summary": "", "image": thumb if thumb.startswith("http") else "",
+            "publisher": "", "extra": f'{p.get("score", 0):,} upvotes',
+        })
+    return out
+
+
+def reddit_posts(sub, min_score=100):
     global _reddit_token
     cid, secret = os.environ.get("REDDIT_CLIENT_ID"), os.environ.get("REDDIT_CLIENT_SECRET")
+    if not (cid and secret):
+        return reddit_archive(sub, min_score)
     if cid and secret:
         if _reddit_token is None:
             auth = base64.b64encode(f"{cid}:{secret}".encode()).decode()
@@ -274,7 +319,7 @@ def reddit_posts(sub):
 def load_source(section_id, src, cfg):
     try:
         if "reddit" in src:
-            items = reddit_posts(src["reddit"])
+            items = reddit_posts(src["reddit"], src.get("min_score", 100))
         else:
             items = parse_feed(fetch(src["url"]))
     except Exception as e:
@@ -284,6 +329,10 @@ def load_source(section_id, src, cfg):
     out = []
     for it in items[: cfg["max_items_per_source"] * (3 if src.get("google_news") else 1)]:
         title = it["title"]
+        if not title and it.get("summary"):  # Bluesky posts have no headline; use the post text
+            title, it["summary"] = clean(it["summary"], 240), ""
+            if len(title) < 60:  # skip chatter like "Good night" or a bare link
+                continue
         pub = it.get("publisher", "")
         if src.get("google_news") and pub and title.endswith(" - " + pub):
             title = title[: -len(" - " + pub)]
@@ -304,12 +353,14 @@ def load_youtube(ch, now):
     except Exception as e:
         warnings.append(f"YouTube {ch['name']}: {e}")
         return []
-    vids = [v for v in vids if "/shorts/" not in v.get("link", "")]  # Shorts get their own section
+    vids = [v for v in vids if "/shorts/" not in v.get("link", "")][:5]  # Shorts get their own section
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        exact = list(pool.map(lambda v: v["date"] or video_date(v["video_id"]), vids))
     out = []
-    for v in vids[:5]:
+    for v, d in zip(vids, exact):
         out.append({
             "section": "videos", "title": clean(v["title"], 300), "link": v["link"],
-            "date": v["date"] or ago_to_date(v.get("ago"), now), "summary": "",
+            "date": d or ago_to_date(v.get("ago"), now), "summary": "",
             "image": f"https://i.ytimg.com/vi/{v['video_id']}/hqdefault.jpg",
             "video_id": v["video_id"], "source": ch["name"], "publisher": "",
             "recommended": ch.get("recommended", True), "extra": "",
@@ -325,14 +376,17 @@ def load_shorts(ch, limit):
     except Exception as e:
         warnings.append(f"YouTube Shorts {ch['name']}: {e}")
         return []
+    shorts = shorts[:limit]
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        dates = list(pool.map(lambda s: video_date(s["video_id"]), shorts))
     return [{
         "section": "shorts", "title": clean(re.sub(r"\s*#\w+", "", s["title"]) or s["title"], 200),
-        "link": "https://www.youtube.com/shorts/" + s["video_id"], "date": None, "summary": "",
+        "link": "https://www.youtube.com/shorts/" + s["video_id"], "date": d, "summary": "",
         "image": f"https://i.ytimg.com/vi/{s['video_id']}/oar2.jpg",
         "fallback_image": f"https://i.ytimg.com/vi/{s['video_id']}/hqdefault.jpg",
         "video_id": s["video_id"], "short": True, "source": ch["name"], "publisher": "",
         "recommended": ch.get("recommended", True), "extra": "",
-    } for s in shorts[:limit]]
+    } for s, d in zip(shorts, dates)]
 
 
 def norm_title(t):
@@ -354,12 +408,15 @@ def build():
         results = [j.result() for j in jobs]
         short_lists = [j.result() for j in short_jobs]
 
-    # Shorts have no dates, so alternate between channels (each channel's list is newest first).
-    shorts = [s for group in zip(*[l + [None] * (shorts_limit - len(l)) for l in short_lists]) for s in group if s] if short_lists else []
+    shorts = [s for l in short_lists for s in l]
 
-    sections = ([{"id": "videos", "label": "Videos"}, {"id": "shorts", "label": "Shorts"}]
-                + [{"id": s["id"], "label": s["label"]} for s in cfg["sections"]])
+    all_sections = {"videos": "Videos", "shorts": "Shorts"}
+    all_sections.update({s["id"]: s["label"] for s in cfg["sections"]})
+    order = cfg.get("tab_order") or list(all_sections)
+    order += [sid for sid in all_sections if sid not in order]
+    sections = [{"id": sid, "label": all_sections[sid]} for sid in order if sid in all_sections]
     by_section = {s["id"]: [] for s in sections}
+    sec_cfg = {s["id"]: s for s in cfg["sections"]}
     seen = set()
     for batch in results:
         per_source = {}
@@ -368,7 +425,8 @@ def build():
             if not it["title"] or not it["link"] or key in seen:
                 continue
             per_source[it["source"]] = per_source.get(it["source"], 0) + 1
-            if per_source[it["source"]] > cfg["max_items_per_source"]:
+            cap = sec_cfg.get(it["section"], {}).get("max_items_per_source", cfg["max_items_per_source"])
+            if per_source[it["source"]] > cap:
                 continue
             seen.add(key)
             by_section[it["section"]].append(it)
@@ -376,12 +434,22 @@ def build():
     oldest = datetime(1970, 1, 1, tzinfo=timezone.utc)
     for sid, items in by_section.items():
         items.sort(key=lambda i: i["date"] or oldest, reverse=True)
-        by_section[sid] = items[: cfg["max_items_per_section"]]
+        by_section[sid] = items[: sec_cfg.get(sid, {}).get("max_items", cfg["max_items_per_section"])]
+    shorts.sort(key=lambda i: i["date"] or oldest, reverse=True)
     by_section["shorts"] = shorts[: cfg["max_items_per_section"]]
+
+    # Anything new from a recommended channel (video or Short) goes above everything else.
+    cutoff = now.timestamp() - cfg.get("priority_hours", 72) * 3600
+    priority = [i for i in by_section["videos"] + by_section["shorts"]
+                if i["recommended"] and i["date"] and i["date"].timestamp() >= cutoff]
+    priority.sort(key=lambda i: i["date"], reverse=True)
+    by_section["new"] = priority[:12]
+    sections.insert(0, {"id": "new", "label": cfg.get("priority_label", "New from your channels"), "home_only": True})
 
     for items in by_section.values():
         for it in items:
-            it["date"] = it["date"].isoformat() if it["date"] else ""
+            if isinstance(it["date"], datetime) or not it["date"]:  # items can appear in two sections
+                it["date"] = it["date"].isoformat() if it["date"] else ""
 
     template = (ROOT / "template.html").read_text(encoding="utf-8")
     payload = {"title": cfg["title"], "badge": cfg["badge_text"], "built": now.isoformat(),

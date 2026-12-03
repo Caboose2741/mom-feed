@@ -5,18 +5,96 @@
   "max_items_per_source": 8,
   "max_items_per_section": 40,
   "max_shorts_per_channel": 6,
+  "priority_hours": 72,
+  "priority_label": "New from your channels",
   "recommended_publishers": [],
   "youtube": [
     {
-      "name": "PBS NewsHour",
-      "channel": "@PBSNewsHour"
+      "name": "Aaron Rheins",
+      "channel": "UCDXv3XxJ2RsaYqbGgX135Wg"
     },
     {
-      "name": "Bob Ross",
-      "channel": "@bobross_thejoyofpainting"
+      "name": "Kagan Dunlap",
+      "channel": "UC63Tq5qh0QCKemBSHnXuF5Q"
+    },
+    {
+      "name": "Mike Rafi",
+      "channel": "UC04RYGK0kWq2GJH7uKuvdFg"
+    },
+    {
+      "name": "WarFronts",
+      "channel": "UC9h8BDcXwkhZtnqoQJ7PggA"
     }
   ],
+  "tab_order": [
+    "osint",
+    "videos",
+    "shorts",
+    "local",
+    "breaking",
+    "world"
+  ],
   "sections": [
+    {
+      "id": "osint",
+      "label": "Open Source",
+      "max_items": 72,
+      "max_items_per_source": 6,
+      "feeds": [
+        {
+          "name": "OSINTtechnical",
+          "url": "https://bsky.app/profile/osinttechnical.bsky.social/rss"
+        },
+        {
+          "name": "Aurora Intel",
+          "url": "https://bsky.app/profile/auroraintel.bsky.social/rss"
+        },
+        {
+          "name": "Faytuks News",
+          "url": "https://bsky.app/profile/faytuks.bsky.social/rss"
+        },
+        {
+          "name": "ELINT News",
+          "url": "https://bsky.app/profile/elintnews.bsky.social/rss"
+        },
+        {
+          "name": "Noel Reports",
+          "url": "https://bsky.app/profile/noelreports.com/rss"
+        },
+        {
+          "name": "IntelCrab",
+          "url": "https://bsky.app/profile/intelcrab.bsky.social/rss"
+        },
+        {
+          "name": "Bellingcat",
+          "url": "https://www.bellingcat.com/feed/"
+        },
+        {
+          "name": "The War Zone",
+          "url": "https://www.twz.com/feed"
+        },
+        {
+          "name": "r/UkrainianConflict",
+          "reddit": "UkrainianConflict",
+          "min_score": 300
+        },
+        {
+          "name": "r/Military",
+          "reddit": "Military",
+          "min_score": 200
+        },
+        {
+          "name": "r/LessCredibleDefence",
+          "reddit": "LessCredibleDefence",
+          "min_score": 30
+        },
+        {
+          "name": "r/geopolitics",
+          "reddit": "geopolitics",
+          "min_score": 100
+        }
+      ]
+    },
     {
       "id": "local",
       "label": "Local",

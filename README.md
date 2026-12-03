@@ -7,6 +7,9 @@ A large-print page with whitelisted YouTube channels, local news, breaking news 
 | What you want | What to change |
 |---|---|
 | Add a YouTube channel | Add `{ "name": "Channel Name", "channel": "@handle" }` to `youtube`. Every whitelisted channel is marked recommended. Add `"recommended": false` to turn the badge off for one. |
+| Pinned new posts | Videos and Shorts from your channels posted in the last `priority_hours` (72) sit at the top of Home, above everything. |
+| Tab order | `tab_order` lists the section ids in order (Home and ★ Recommended always come first). |
+| Open Source tab | Section `osint`. Bluesky accounts use `https://bsky.app/profile/<handle>/rss`. Reddit sources add `min_score` (upvotes needed); without Reddit API keys they come from the Arctic Shift archive, which shows each subreddit's best posts of the last two days. X/Twitter has no free access, so the same OSINT accounts are followed on Bluesky. |
 | Shorts | Each channel's latest Shorts appear in the Shorts tab (`max_shorts_per_channel`, default 6). Add `"shorts": false` to a channel to leave its Shorts out. |
 | Mark a news source as recommended | Add `"recommended": true` to that feed. |
 | Mark a publisher inside Google News results (e.g. AP) | Add its name to `recommended_publishers`. |
