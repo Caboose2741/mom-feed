@@ -117,6 +117,8 @@
     {
       "id": "breaking",
       "label": "Breaking",
+      "max_items": 72,
+      "max_items_per_source": 5,
       "feeds": [
         {
           "name": "Associated Press",
@@ -132,12 +134,48 @@
           "url": "https://abcnews.go.com/abcnews/topstories"
         },
         {
+          "name": "Reuters",
+          "url": "https://bsky.app/profile/reuters.com/rss"
+        },
+        {
+          "name": "AP (Bluesky)",
+          "url": "https://bsky.app/profile/apnews.com/rss"
+        },
+        {
+          "name": "NBC News",
+          "url": "https://bsky.app/profile/nbcnews.com/rss"
+        },
+        {
+          "name": "CNN",
+          "url": "https://bsky.app/profile/cnn.com/rss"
+        },
+        {
+          "name": "Washington Post",
+          "url": "https://bsky.app/profile/washingtonpost.com/rss"
+        },
+        {
+          "name": "New York Times",
+          "url": "https://bsky.app/profile/nytimes.com/rss"
+        },
+        {
           "name": "r/news",
-          "reddit": "news"
+          "reddit": "news",
+          "min_score": 300
+        },
+        {
+          "name": "r/inthenews",
+          "reddit": "inthenews",
+          "min_score": 150
+        },
+        {
+          "name": "r/USNEWS",
+          "reddit": "USNEWS",
+          "min_score": 100
         },
         {
           "name": "r/Michigan",
-          "reddit": "Michigan"
+          "reddit": "Michigan",
+          "min_score": 100
         }
       ]
     },
